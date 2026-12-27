@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS sanctions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    guild_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    moderator_id BIGINT UNSIGNED NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_membre (guild_id, user_id)
+) CHARACTER SET utf8mb4;
