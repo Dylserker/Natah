@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from utils.db import Database
 
 load_dotenv()
-EXTENSIONS = ("cogs.moderation", "cogs.accueil", "cogs.journal")
+EXTENSIONS = ("cogs.moderation", "cogs.accueil", "cogs.journal", "cogs.roles")
 
 
 class Bot(commands.Bot):
