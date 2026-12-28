@@ -1,5 +1,3 @@
-import discord
-from discord import app_commands
 from discord.ext import commands
 
 
@@ -7,21 +5,18 @@ class Journal(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
-    @app_commands.command(description="Voir les 10 dernières sanctions d'un membre")
-    @app_commands.guild_only()
-    @app_commands.default_permissions(moderate_members=True)
-    async def historique(self, interaction: discord.Interaction, membre: discord.User):
-        await interaction.response.defer(ephemeral=True)
-        lignes = await self.bot.db.historique(interaction.guild_id, membre.id)
-        texte = "\n".join(
-            f"#{numero} {date:%d/%m/%Y} {action} par <@{moderateur}> : {raison[:100]}"
-            for numero, action, raison, moderateur, date in lignes
-        )
-        await interaction.followup.send(
-            texte or "Aucune sanction.",
-            ephemeral=True,
-            allowed_mentions=discord.AllowedMentions.none(),
-        )
+    @commands.Cog.listener()
+    async def on_message_delete(self, m):
+        if m.guild and not m.author.bot:
+            await self.bot.journal(m.guild, "Message supprimé",
+                                   f"{m.author.mention} dans {m.channel.mention}\n{m.content[:1500]}")
+
+    @commands.Cog.listener()
+    async def on_message_edit(self, avant, apres):
+        if avant.guild and not avant.author.bot and avant.content != apres.content:
+            await self.bot.journal(avant.guild, "Message modifié",
+                                   f"{avant.author.mention} dans {avant.channel.mention}\n"
+                                   f"Avant : {avant.content[:1500]}\nAprès : {apres.content[:1500]}")
 
 
 async def setup(bot):

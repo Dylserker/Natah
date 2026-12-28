@@ -7,28 +7,51 @@ from discord.ext import commands
 from dotenv import load_dotenv
 
 from utils.db import Database
+from utils.theme import carte, OR
 
 load_dotenv()
-EXTENSIONS = ("cogs.moderation", "cogs.accueil", "cogs.journal", "cogs.roles")
+EXTENSIONS = ("cogs.sanctions", "cogs.dossiers", "cogs.salons", "cogs.vocal",
+              "cogs.securite", "cogs.configuration", "cogs.accueil",
+              "cogs.journal", "cogs.automod", "cogs.roles")
 
 
-class Bot(commands.Bot):
+class Natah(commands.Bot):
     def __init__(self):
         intents = discord.Intents.default()
         intents.members = True
-        super().__init__(command_prefix=commands.when_mentioned, intents=intents)
+        intents.message_content = True
+        super().__init__(
+            command_prefix=commands.when_mentioned, intents=intents,
+            allowed_mentions=discord.AllowedMentions(everyone=False, roles=False),
+            allowed_contexts=app_commands.AppCommandContext(
+                guild=True, dm_channel=False, private_channel=False),
+        )
         self.db = Database()
 
     async def setup_hook(self):
         await self.db.connect()
         for extension in EXTENSIONS:
             await self.load_extension(extension)
-        self.tree.error(self.erreur_commande)
+        self.tree.error(self.erreur)
         await self.tree.sync()
 
-    async def erreur_commande(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
-        logging.error("Erreur de commande", exc_info=error)
-        texte = "La commande a échoué. Regarde le terminal."
+    async def journal(self, serveur, titre, texte, couleur=OR):
+        conf = await self.db.config(serveur.id)
+        salon = serveur.get_channel(conf["logs_id"] or 0)
+        if salon:
+            try:
+                await salon.send(embed=carte(titre, texte, couleur))
+            except discord.HTTPException:
+                logging.warning("Impossible d'écrire dans le salon de logs")
+
+    async def erreur(self, interaction, error):
+        if isinstance(error, app_commands.CommandOnCooldown):
+            texte = f"Patiente {error.retry_after:.0f} s, Tenno."
+        elif isinstance(error, app_commands.CheckFailure):
+            texte = "Accès refusé : ton rang est insuffisant."
+        else:
+            logging.error("Erreur de commande", exc_info=error)
+            texte = "Échec de la mission. Vérifie mes permissions et le terminal."
         if interaction.response.is_done():
             await interaction.followup.send(texte, ephemeral=True)
         else:
@@ -42,4 +65,5 @@ class Bot(commands.Bot):
         await self.db.close()
 
 
-Bot().run(os.environ["DISCORD_TOKEN"], root_logger=True)
+if __name__ == "__main__":
+    Natah().run(os.environ["DISCORD_TOKEN"], root_logger=True)

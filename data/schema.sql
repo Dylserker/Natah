@@ -8,3 +8,32 @@ CREATE TABLE IF NOT EXISTS sanctions (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_membre (guild_id, user_id)
 ) CHARACTER SET utf8mb4;
+CREATE TABLE IF NOT EXISTS config (
+    guild_id BIGINT UNSIGNED PRIMARY KEY,
+    logs_id BIGINT UNSIGNED NULL,
+    autorole_id BIGINT UNSIGNED NULL,
+    verifrole_id BIGINT UNSIGNED NULL,
+    automod BOOLEAN NOT NULL DEFAULT 0,
+    liens BOOLEAN NOT NULL DEFAULT 0,
+    antispam BOOLEAN NOT NULL DEFAULT 1,
+    max_mentions INT NOT NULL DEFAULT 5,
+    mots TEXT NULL,
+    raid BOOLEAN NOT NULL DEFAULT 0
+) CHARACTER SET utf8mb4;
+CREATE TABLE IF NOT EXISTS staff_roles (
+    guild_id BIGINT UNSIGNED NOT NULL,
+    role_id BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (guild_id, role_id)
+);
+CREATE TABLE IF NOT EXISTS tempbans (
+    guild_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    fin BIGINT NOT NULL,
+    PRIMARY KEY (guild_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS verrous (
+    channel_id BIGINT UNSIGNED PRIMARY KEY,
+    guild_id BIGINT UNSIGNED NOT NULL,
+    envoyer BOOLEAN NULL,
+    fils BOOLEAN NULL
+);
