@@ -1,8 +1,10 @@
 import os
+import warnings
 from pathlib import Path
 
 import aiomysql
 
+warnings.filterwarnings("ignore", message=".*already exists")
 SCHEMA = Path(__file__).parent.parent / "data" / "schema.sql"
 
 

@@ -10,9 +10,14 @@ from utils.db import Database
 from utils.theme import carte, OR
 
 load_dotenv()
-EXTENSIONS = ("cogs.sanctions", "cogs.dossiers", "cogs.salons", "cogs.vocal",
-              "cogs.securite", "cogs.configuration", "cogs.accueil",
-              "cogs.journal", "cogs.automod", "cogs.roles")
+EXTENSIONS = (
+    *(f"modules.moderation.{n}" for n in ("sanctions", "dossiers", "salons", "vocal",
+                                          "securite", "automod", "journal", "tickets")),
+    *(f"modules.accueil.{n}" for n in ("accueil", "roles", "menu_roles")),
+    "modules.communaute.jeux",
+    "modules.alertes.youtube",
+    *(f"modules.utilitaires.{n}" for n in ("configuration", "rappels", "annonces", "menu")),
+)
 
 
 class Natah(commands.Bot):
